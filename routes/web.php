@@ -10,7 +10,11 @@ use App\Http\Controllers\NewsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ApplicantPageController;
-
+use App\Http\Controllers\HrApplicationController;
+use App\Http\Controllers\HR\JobVacancyController;
+use App\Http\Controllers\HR\SelectionController;
+use App\Http\Controllers\HR\RecruitmentReportController;
+use App\Http\Controllers\GeneratedDocumentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -176,3 +180,140 @@ Route::get('/lamaran-kerja', [ApplicantPageController::class, 'lamaranKerja'])
     Route::post('/lamaran-kerja', [ApplicantPageController::class, 'storeJob'])
     ->middleware('auth')
     ->name('lamaran.kerja.store');
+
+/*
+|--------------------------------------------------------------------------
+| HR - Pengelolaan Pendaftar
+|--------------------------------------------------------------------------
+*/
+
+/*
+|--------------------------------------------------------------------------
+| HR - MANAJEMEN REKRUTMEN
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'role:hr'])
+    ->prefix('hr')
+    ->name('hr.')
+    ->group(function () {
+
+        /*
+        |--------------------------------------------------------------------------
+        | MANAJEMEN LOWONGAN
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/vacancies', [
+            JobVacancyController::class,
+            'index'
+        ])->name('vacancies.index');
+
+        Route::get('/vacancies/create', [
+            JobVacancyController::class,
+            'create'
+        ])->name('vacancies.create');
+
+        Route::post('/vacancies', [
+            JobVacancyController::class,
+            'store'
+        ])->name('vacancies.store');
+
+        Route::get('/vacancies/{vacancy}/edit', [
+            JobVacancyController::class,
+            'edit'
+        ])->name('vacancies.edit');
+
+        Route::put('/vacancies/{vacancy}', [
+            JobVacancyController::class,
+            'update'
+        ])->name('vacancies.update');
+
+        Route::patch('/vacancies/{vacancy}/status', [
+            JobVacancyController::class,
+            'updateStatus'
+        ])->name('vacancies.status');
+
+        Route::delete('/vacancies/{vacancy}', [
+            JobVacancyController::class,
+            'destroy'
+        ])->name('vacancies.destroy');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | DATA PENGAJUAN
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/applications', [
+            \App\Http\Controllers\HrApplicationController::class,
+            'index'
+        ])->name('applications.index');
+
+        Route::get('/applications/{application}', [
+            \App\Http\Controllers\HrApplicationController::class,
+            'show'
+        ])->name('applications.show');
+
+        Route::patch('/documents/{document}/verify', [
+            \App\Http\Controllers\HrApplicationController::class,
+            'verifyDocument'
+        ])->name('documents.verify');
+
+        Route::get('/documents/{document}/download', [
+            \App\Http\Controllers\HrApplicationController::class,
+            'downloadDocument'
+        ])->name('documents.download');
+
+        Route::patch('/applications/{application}/status', [
+            \App\Http\Controllers\HrApplicationController::class,
+            'updateStatus'
+        ])->name('applications.status');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | PROSES SELEKSI
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/selections', [
+            SelectionController::class,
+            'index'
+        ])->name('selections.index');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | LAPORAN REKRUTMEN
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/reports', [
+            RecruitmentReportController::class,
+            'index'
+        ])->name('reports.index');
+
+        Route::get('/reports/export', [
+            RecruitmentReportController::class,
+            'export'
+        ])->name('reports.export');
+
+        Route::get(
+    '/generated-documents/{document}/download',
+    [GeneratedDocumentController::class, 'downloadForHr']
+)->name('generated-documents.download');
+
+
+    });
+
+
+Route::middleware(['auth', 'role:user'])->group(function () {
+
+    Route::get(
+        '/my-generated-documents/{document}/download',
+        [GeneratedDocumentController::class, 'downloadForApplicant']
+    )->name('applicant.generated-documents.download');
+
+});

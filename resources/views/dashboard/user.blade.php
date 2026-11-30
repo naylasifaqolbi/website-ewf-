@@ -335,6 +335,75 @@
         </div>
     </section>
 
+
+{{-- DOKUMEN MAGANG SAYA --}}
+<div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mt-6">
+
+    <div class="mb-5">
+        <h2 class="text-lg font-bold text-[#25344F]">
+            Dokumen Magang Saya
+        </h2>
+
+        <p class="text-sm text-gray-500 mt-1">
+            Unduh surat penerimaan dan sertifikat magang yang
+            diterbitkan oleh HR PT Equityworld Futures.
+        </p>
+    </div>
+
+    @forelse($myGeneratedDocuments as $document)
+
+        <div class="flex flex-col md:flex-row md:items-center
+                    md:justify-between gap-3 border rounded-xl p-4 mb-3">
+
+            <div>
+                <h3 class="font-semibold text-[#25344F]">
+                    {{ $document->document_type === 'loa'
+                        ? 'Surat Keterangan Magang (LOA)'
+                        : 'Sertifikat Penyelesaian Magang' }}
+                </h3>
+
+                <p class="text-xs text-gray-500 mt-1">
+                    Nomor: {{ $document->document_number }}
+                </p>
+
+                <p class="text-xs text-gray-500">
+                    Diterbitkan:
+                    {{ $document->issued_at->format('d-m-Y') }}
+                </p>
+
+                <p class="text-xs text-gray-500">
+                    Pengajuan:
+                    {{ $document->application->full_name }}
+                </p>
+            </div>
+
+            <a
+                href="{{ route(
+                    'applicant.generated-documents.download',
+                    $document->id
+                ) }}"
+                class="inline-flex items-center justify-center px-4 py-2
+                       rounded-lg bg-[#25344F] text-white text-sm
+                       font-semibold hover:bg-[#632024]"
+            >
+                Unduh PDF
+            </a>
+
+        </div>
+
+    @empty
+
+        <div class="text-center border border-dashed rounded-xl p-6">
+            <p class="text-sm text-gray-500">
+                Belum ada dokumen magang yang diterbitkan.
+            </p>
+        </div>
+
+    @endforelse
+
+</div>
+
+
     {{-- INFORMASI DOKUMEN --}}
     <section class="border-y border-[#D5B893]/50 bg-white">
         <div class="mx-auto max-w-7xl px-5 py-12 lg:px-8">
