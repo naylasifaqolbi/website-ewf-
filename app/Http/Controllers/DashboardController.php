@@ -171,7 +171,43 @@ class DashboardController extends Controller
                 ->limit(5)
                 ->get();
         }
+        
+        // Data dasar pengguna.
+        $dashboardData = [
+            'username' => $user->name,
+            'role' => $user->role,
+            'isActive' => $user->is_active,
+        ];
+
+        // Mengambil data pengajuan khusus Dashboard User.
+        if ($requiredRole === 'user') {
+
+            $userApplications = Application::where('user_id', $user->id);
+
+            $dashboardData['totalApplications'] = (clone $userApplications)->count();
+
+            $dashboardData['pendingApplications'] = (clone $userApplications)
+                ->where('status', 'pending')
+                ->count();
+
+            $dashboardData['processingApplications'] = (clone $userApplications)
+                ->where('status', 'in_selection')
+                ->count();
+
+            $dashboardData['completedApplications'] = (clone $userApplications)
+                ->whereIn('status', ['accepted', 'rejected', 'completed'])
+                ->count();
+
+            // Mengambil lima pengajuan terbaru.
+            $dashboardData['latestApplications'] = (clone $userApplications)
+                ->with(['internshipDetail', 'jobDetail'])
+                ->orderByDesc('submitted_at')
+                ->orderByDesc('id')
+                ->limit(5)
+                ->get();
+        }
 
         return view($view, $dashboardData);
+
     }
 }
