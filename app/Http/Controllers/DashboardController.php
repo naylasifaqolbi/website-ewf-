@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Application;
@@ -71,7 +70,7 @@ class DashboardController extends Controller
                     ->with('login_error', 'Role akun tidak dikenali.'),
             };
         }
-        
+
         // Data dasar pengguna.
         $dashboardData = [
             'username' => $user->name,
@@ -105,9 +104,74 @@ class DashboardController extends Controller
                 ->orderByDesc('id')
                 ->limit(5)
                 ->get();
+
+            // Mengambil dokumen magang yang diterbitkan HR
+            // khusus untuk pengajuan milik pengguna yang sedang login.
+            $dashboardData['myGeneratedDocuments'] =
+                \App\Models\ApplicationGeneratedDocument::with('application')
+                    ->whereHas('application', function ($query) use ($user) {
+                        $query->where('user_id', $user->id);
+                    })
+                    ->orderByDesc('issued_at')
+                    ->get();
+        }
+
+        // Data khusus Dashboard HR.
+        if ($requiredRole === 'hr') {
+
+            $dashboardData['totalApplications'] = Application::count();
+
+            $dashboardData['totalJobApplicants'] = Application::where(
+                'application_type',
+                'job'
+            )->count();
+
+            $dashboardData['totalInternshipApplicants'] = Application::where(
+                'application_type',
+                'internship'
+            )->count();
+
+            $dashboardData['pendingApplications'] = Application::where(
+                'status',
+                'pending'
+            )->count();
+
+            $dashboardData['inSelectionApplications'] = Application::where(
+                'status',
+                'in_selection'
+            )->count();
+
+            $dashboardData['acceptedApplications'] = Application::where(
+                'status',
+                'accepted'
+            )->count();
+
+            $dashboardData['rejectedApplications'] = Application::where(
+                'status',
+                'rejected'
+            )->count();
+
+            $dashboardData['completedApplications'] = Application::where(
+                'status',
+                'completed'
+            )->count();
+
+            $dashboardData['unverifiedDocuments'] =
+                \App\Models\ApplicationDocument::where(
+                    'is_verified',
+                    false
+                )->count();
+
+            $dashboardData['latestApplications'] = Application::with([
+                'internshipDetail',
+                'jobDetail',
+            ])
+                ->orderByDesc('submitted_at')
+                ->orderByDesc('id')
+                ->limit(5)
+                ->get();
         }
 
         return view($view, $dashboardData);
-
     }
 }

@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use App\Models\ApplicationGeneratedDocument;
+
 
 class Application extends Model
 {
@@ -55,4 +57,14 @@ class Application extends Model
     {
         return $this->hasMany(ApplicationDocument::class);
     }
+
+    public function statusHistories(): HasMany
+{
+    return $this->hasMany(ApplicationStatusHistory::class);
+}
+
+public function generatedDocuments(): HasMany
+{
+    return $this->hasMany(ApplicationGeneratedDocument::class);
+}
 }

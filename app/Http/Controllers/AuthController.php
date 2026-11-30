@@ -12,19 +12,19 @@ use Illuminate\View\View;
 class AuthController extends Controller
 {
     /**
-     * Menampilkan halaman login.
+     * Menampilkan halaman Login.
      */
     public function showLogin(Request $request): View
     {
-    if ($request->query('destination') === 'dashboard') {
-        $request->session()->put('login_destination', 'dashboard');
-    }
+        if ($request->query('destination') === 'dashboard') {
+            $request->session()->put('login_destination', 'dashboard');
+        }
 
-    return view('auth.login');
+        return view('auth.login');
     }
 
     /**
-     * Menampilkan halaman registrasi.
+     * Menampilkan halaman Registrasi.
      */
     public function showRegister(): View
     {
@@ -32,7 +32,10 @@ class AuthController extends Controller
     }
 
     /**
-     * Memproses registrasi pengguna.
+     * Memproses Registrasi Pengguna.
+     *
+     * Registrasi publik hanya diperbolehkan
+     * untuk membuat akun dengan role user.
      */
     public function register(Request $request): RedirectResponse
     {
@@ -59,6 +62,7 @@ class AuthController extends Controller
             'email' => $validated['email'],
             'phone' => $validated['phone'],
             'password' => Hash::make($validated['password']),
+            'role' => 'user',
         ]);
 
         return redirect()
@@ -67,7 +71,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Memproses login pengguna.
+     * Memproses Login Pengguna.
      */
     public function login(Request $request): RedirectResponse
     {
@@ -92,6 +96,7 @@ class AuthController extends Controller
 
         if (!$user->is_active) {
             Auth::logout();
+
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
@@ -126,6 +131,7 @@ class AuthController extends Controller
     private function logoutInvalidRole(Request $request): RedirectResponse
     {
         Auth::logout();
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
@@ -135,7 +141,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Memproses logout.
+     * Memproses Logout.
      */
     public function logout(Request $request): RedirectResponse
     {
@@ -143,7 +149,6 @@ class AuthController extends Controller
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-
 
         return redirect()
             ->route('login')
