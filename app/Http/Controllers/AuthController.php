@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\AuditLog;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -85,6 +86,17 @@ class AuthController extends Controller
         ]);
 
         if (!Auth::attempt($credentials)) {
+
+            // Catat percobaan login gagal.
+            AuditLog::create([
+                'user_id' => null,
+                'action' => 'login_failed',
+                'description' => 'Percobaan login gagal menggunakan email '
+                    . $request->input('email'),
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+
             return back()
                 ->withInput($request->only('email'))
                 ->with('login_error', 'Email atau password tidak sesuai.');
@@ -116,6 +128,15 @@ class AuthController extends Controller
             return $this->logoutInvalidRole($request);
         }
 
+        // Catat aktivitas login berhasil.
+        AuditLog::create([
+            'user_id' => $user->id,
+            'action' => 'login',
+            'description' => "Pengguna {$user->name} berhasil login ke sistem.",
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
+
         if ($request->session()->pull('login_destination') === 'dashboard') {
             $request->session()->forget('url.intended');
 
@@ -143,8 +164,22 @@ class AuthController extends Controller
     /**
      * Memproses Logout.
      */
-    public function logout(Request $request): RedirectResponse
+        public function logout(Request $request): RedirectResponse
     {
+        // Ambil pengguna sebelum logout.
+        $user = Auth::user();
+
+        // Catat aktivitas logout.
+        if ($user) {
+            AuditLog::create([
+                'user_id' => $user->id,
+                'action' => 'logout',
+                'description' => "Pengguna {$user->name} berhasil logout dari sistem.",
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+        }
+
         Auth::logout();
 
         $request->session()->invalidate();

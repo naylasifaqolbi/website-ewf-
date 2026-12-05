@@ -9,8 +9,12 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-
 Schedule::command('internship:issue-certificates')
     ->dailyAt('00:05')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping();
+
+Schedule::command('etl:executive-summary')
+    ->dailyAt('00:10')
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping();

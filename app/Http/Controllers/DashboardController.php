@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Application;
+use App\Models\User;
+use App\Models\JobVacancy;
+use App\Models\AuditLog;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -171,40 +174,101 @@ class DashboardController extends Controller
                 ->limit(5)
                 ->get();
         }
-        
-        // Data dasar pengguna.
-        $dashboardData = [
-            'username' => $user->name,
-            'role' => $user->role,
-            'isActive' => $user->is_active,
-        ];
+    
+                // Data khusus Dashboard Admin.
+        if ($requiredRole === 'admin') {
 
-        // Mengambil data pengajuan khusus Dashboard User.
-        if ($requiredRole === 'user') {
+            // Ringkasan akun pengguna.
+            $dashboardData['totalUsers'] = User::count();
 
-            $userApplications = Application::where('user_id', $user->id);
+            $dashboardData['activeUsers'] = User::where(
+                'is_active',
+                true
+            )->count();
 
-            $dashboardData['totalApplications'] = (clone $userApplications)->count();
+            $dashboardData['inactiveUsers'] = User::where(
+                'is_active',
+                false
+            )->count();
 
-            $dashboardData['pendingApplications'] = (clone $userApplications)
-                ->where('status', 'pending')
-                ->count();
+            // Jumlah kategori role dalam sistem.
+            $dashboardData['totalRoles'] = User::query()
+                ->distinct()
+                ->count('role');
 
-            $dashboardData['processingApplications'] = (clone $userApplications)
-                ->where('status', 'in_selection')
-                ->count();
+            // Statistik pengajuan magang dan pekerjaan.
+            $dashboardData['totalApplications'] = Application::count();
 
-            $dashboardData['completedApplications'] = (clone $userApplications)
-                ->whereIn('status', ['accepted', 'rejected', 'completed'])
-                ->count();
+            $dashboardData['internshipApplications'] = Application::where(
+                'application_type',
+                'internship'
+            )->count();
 
-            // Mengambil lima pengajuan terbaru.
-            $dashboardData['latestApplications'] = (clone $userApplications)
-                ->with(['internshipDetail', 'jobDetail'])
-                ->orderByDesc('submitted_at')
-                ->orderByDesc('id')
-                ->limit(5)
+            $dashboardData['jobApplications'] = Application::where(
+                'application_type',
+                'job'
+            )->count();
+
+            // Statistik berdasarkan status pengajuan.
+            $dashboardData['pendingApplications'] = Application::where(
+                'status',
+                'pending'
+            )->count();
+
+            $dashboardData['inSelectionApplications'] = Application::where(
+                'status',
+                'in_selection'
+            )->count();
+
+            $dashboardData['acceptedApplications'] = Application::where(
+                'status',
+                'accepted'
+            )->count();
+
+            $dashboardData['rejectedApplications'] = Application::where(
+                'status',
+                'rejected'
+            )->count();
+
+            $dashboardData['completedApplications'] = Application::where(
+                'status',
+                'completed'
+            )->count();
+
+            // Statistik lowongan pekerjaan.
+            $dashboardData['totalVacancies'] = JobVacancy::count();
+
+            $dashboardData['activeVacancies'] = JobVacancy::where(
+                'status',
+                'open'
+            )->count();
+
+            $dashboardData['inactiveVacancies'] = JobVacancy::where(
+                'status',
+                'closed'
+            )->count();
+
+            // Aktivitas terbaru untuk monitoring Admin.
+            $dashboardData['latestActivities'] = AuditLog::with('user')
+                ->latest()
+                ->take(5)
                 ->get();
+
+            // Distribusi akun berdasarkan role.
+            $dashboardData['adminCount'] = User::where(
+                'role',
+                'admin'
+            )->count();
+
+            $dashboardData['hrCount'] = User::where(
+                'role',
+                'hr'
+            )->count();
+
+            $dashboardData['userCount'] = User::where(
+                'role',
+                'user'
+            )->count();
         }
 
         return view($view, $dashboardData);

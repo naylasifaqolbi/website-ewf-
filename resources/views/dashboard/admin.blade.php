@@ -60,8 +60,11 @@
 
                     </div>
 
-                    <a href="{{ route('logout') }}"
-                       class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D5B893] px-6 py-3 text-sm font-bold text-[#25344F] shadow-md transition duration-300 hover:bg-white hover:shadow-lg">
+                    <form action="{{ route('logout') }}" method="POST">
+    @csrf
+
+                    <button type="submit"
+                         class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D5B893] px-6 py-3 text-sm font-bold text-[#25344F] shadow-md transition duration-300 hover:bg-white hover:shadow-lg">
 
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -70,7 +73,8 @@
 
                         Keluar
 
-                    </a>
+                        </button>
+                    </form>
 
                 </div>
 
@@ -198,7 +202,7 @@
                     </p>
 
                     <h3 class="mt-1 font-['Manrope'] text-3xl font-extrabold text-[#25344F]">
-                        48
+                        {{ $totalUsers }}
                     </h3>
 
                     <p class="mt-2 text-xs text-[#617891]">
@@ -233,7 +237,7 @@
                     </p>
 
                     <h3 class="mt-1 font-['Manrope'] text-3xl font-extrabold text-[#25344F]">
-                        43
+                        {{ $activeUsers }}
                     </h3>
 
                     <p class="mt-2 text-xs text-[#617891]">
@@ -268,7 +272,7 @@
                     </p>
 
                     <h3 class="mt-1 font-['Manrope'] text-3xl font-extrabold text-[#25344F]">
-                        05
+                        {{ $totalRoles }}
                     </h3>
 
                     <p class="mt-2 text-xs text-[#617891]">
@@ -303,7 +307,7 @@
                     </p>
 
                     <h3 class="mt-1 font-['Manrope'] text-3xl font-extrabold text-[#25344F]">
-                        05
+                        {{ $inactiveUsers }}
                     </h3>
 
                     <p class="mt-2 text-xs text-[#617891]">
@@ -311,6 +315,187 @@
                     </p>
 
                 </article>
+
+
+                {{-- TOTAL PENGAJUAN --}}
+                <article class="group rounded-2xl border border-[#D5B893]/50 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#632024]/40 hover:shadow-lg">
+
+                    <div class="flex items-center justify-between">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#D5B893]/20 text-[#632024] transition duration-300 group-hover:bg-[#632024] group-hover:text-white">
+                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h7l5 5v11a2 2 0 01-2 2z"/>
+                            </svg>
+                        </div>
+
+                        <span class="rounded-full bg-[#D5B893]/20 px-3 py-1 text-xs font-bold text-[#632024]">
+                            Pengajuan
+                        </span>
+                    </div>
+
+                    <p class="mt-5 text-sm font-medium text-[#617891]">
+                        Total Pengajuan
+                    </p>
+
+                    <h3 class="mt-1 font-['Manrope'] text-3xl font-extrabold text-[#25344F]">
+                        {{ $totalApplications }}
+                    </h3>
+
+                    <p class="mt-2 text-xs text-[#617891]">
+                        Seluruh pengajuan magang dan pekerjaan
+                    </p>
+
+                </article>
+
+
+            {{-- PENGAJUAN MAGANG --}}
+            <article class="group rounded-2xl border border-[#D5B893]/50 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#632024]/40 hover:shadow-lg">
+
+                <div class="flex items-center justify-between">
+                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#617891]/10 text-[#25344F] transition duration-300 group-hover:bg-[#25344F] group-hover:text-white">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                d="M12 6v12m-6-6h12M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+
+                    <span class="rounded-full bg-[#617891]/10 px-3 py-1 text-xs font-bold text-[#25344F]">
+                        Magang
+                    </span>
+                </div>
+
+                <p class="mt-5 text-sm font-medium text-[#617891]">
+                    Pengajuan Magang
+                </p>
+
+                <h3 class="mt-1 font-['Manrope'] text-3xl font-extrabold text-[#25344F]">
+                    {{ $internshipApplications }}
+                </h3>
+
+                <p class="mt-2 text-xs text-[#617891]">
+                    Total pendaftar program magang
+                </p>
+
+            </article>
+
+            
+            {{-- LAMARAN PEKERJAAN --}}
+            <article class="group rounded-2xl border border-[#D5B893]/50 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#632024]/40 hover:shadow-lg">
+
+                <div class="flex items-center justify-between">
+                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#D5B893]/25 text-[#6F4D38] transition duration-300 group-hover:bg-[#6F4D38] group-hover:text-white">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                d="M20 7h-4V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zM8 7V5h8v2m-6 5h4"/>
+                        </svg>
+                    </div>
+
+                    <span class="rounded-full bg-[#D5B893]/25 px-3 py-1 text-xs font-bold text-[#6F4D38]">
+                        Karier
+                    </span>
+                </div>
+
+                <p class="mt-5 text-sm font-medium text-[#617891]">
+                    Lamaran Pekerjaan
+                </p>
+
+                <h3 class="mt-1 font-['Manrope'] text-3xl font-extrabold text-[#25344F]">
+                    {{ $jobApplications }}
+                </h3>
+
+                <p class="mt-2 text-xs text-[#617891]">
+                    Total pelamar posisi pekerjaan
+                </p>
+
+            </article>
+
+
+            {{-- TOTAL LOWONGAN --}}
+            <article class="group rounded-2xl border border-[#D5B893]/50 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#632024]/40 hover:shadow-lg">
+
+                <div class="flex items-center justify-between">
+                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#632024]/10 text-[#632024] transition duration-300 group-hover:bg-[#632024] group-hover:text-white">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                d="M4 7h16M4 12h16M4 17h10M6 4h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2z"/>
+                        </svg>
+                    </div>
+
+                    <span class="rounded-full bg-[#632024]/10 px-3 py-1 text-xs font-bold text-[#632024]">
+                        Rekrutmen
+                    </span>
+                </div>
+
+                <p class="mt-5 text-sm font-medium text-[#617891]">
+                    Total Lowongan
+                </p>
+
+                <h3 class="mt-1 font-['Manrope'] text-3xl font-extrabold text-[#25344F]">
+                    {{ $totalVacancies }}
+                </h3>
+
+                <p class="mt-2 text-xs text-[#617891]">
+                    Seluruh lowongan pekerjaan
+                </p>
+
+            </article>
+
+
+            {{-- LOWONGAN AKTIF --}}
+            <article class="group rounded-2xl border border-[#D5B893]/50 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#632024]/40 hover:shadow-lg">
+
+                <div class="flex items-center justify-between">
+                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-green-100 text-green-700 transition duration-300 group-hover:bg-green-700 group-hover:text-white">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </div>
+
+                    <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-700">
+                        Aktif
+                    </span>
+                </div>
+
+                <p class="mt-5 text-sm font-medium text-[#617891]">
+                    Lowongan Aktif
+                </p>
+
+                <h3 class="mt-1 font-['Manrope'] text-3xl font-extrabold text-[#25344F]">
+                    {{ $activeVacancies }}
+                </h3>
+
+                <p class="mt-2 text-xs text-[#617891]">
+                    Lowongan yang tersedia
+                </p>
+
+            </article>
+
+
+            {{-- LOWONGAN TIDAK AKTIF --}}
+            <article class="group rounded-2xl border border-[#D5B893]/50 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#632024]/40 hover:shadow-lg">
+
+                <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#632024]/10 text-[#632024] transition duration-300 group-hover:bg-[#632024] group-hover:text-white">
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                            d="M6 6l12 12M18 6L6 18"/>
+                    </svg>
+                </div>
+
+                <p class="mt-5 text-sm font-medium text-[#617891]">
+                    Lowongan Tidak Aktif
+                </p>
+
+                <h3 class="mt-1 font-['Manrope'] text-3xl font-extrabold text-[#25344F]">
+                    {{ $inactiveVacancies }}
+                </h3>
+
+                <p class="mt-2 text-xs text-[#617891]">
+                    Lowongan yang tidak tersedia
+                </p>
+
+            </article>
+
 
             </div>
 
@@ -339,7 +524,7 @@
             </div>
 
 
-            <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 
 
                 <div class="rounded-xl border border-[#D5B893]/50 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
@@ -351,7 +536,7 @@
                     </p>
 
                     <h3 class="mt-1 font-['Manrope'] text-2xl font-extrabold text-[#25344F]">
-                        03
+                        {{ $adminCount }}
                     </h3>
 
                     <p class="mt-1 text-xs text-[#617891]">
@@ -370,7 +555,7 @@
                     </p>
 
                     <h3 class="mt-1 font-['Manrope'] text-2xl font-extrabold text-[#25344F]">
-                        05
+                        {{ $hrCount }}
                     </h3>
 
                     <p class="mt-1 text-xs text-[#617891]">
@@ -379,43 +564,7 @@
 
                 </div>
 
-
-                <div class="rounded-xl border border-[#D5B893]/50 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-
-                    <div class="h-1.5 w-10 rounded-full bg-[#6F4D38]"></div>
-
-                    <p class="mt-4 text-sm text-[#617891]">
-                        Staff
-                    </p>
-
-                    <h3 class="mt-1 font-['Manrope'] text-2xl font-extrabold text-[#25344F]">
-                        08
-                    </h3>
-
-                    <p class="mt-1 text-xs text-[#617891]">
-                        Pengelola operasional
-                    </p>
-
-                </div>
-
-
-                <div class="rounded-xl border border-[#D5B893]/50 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-
-                    <div class="h-1.5 w-10 rounded-full bg-[#D5B893]"></div>
-
-                    <p class="mt-4 text-sm text-[#617891]">
-                        Management / Executive
-                    </p>
-
-                    <h3 class="mt-1 font-['Manrope'] text-2xl font-extrabold text-[#25344F]">
-                        02
-                    </h3>
-
-                    <p class="mt-1 text-xs text-[#617891]">
-                        Pemantauan kinerja
-                    </p>
-
-                </div>
+                
 
 
                 <div class="rounded-xl border border-[#D5B893]/50 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
@@ -427,7 +576,7 @@
                     </p>
 
                     <h3 class="mt-1 font-['Manrope'] text-2xl font-extrabold text-[#25344F]">
-                        30
+                        {{ $userCount }}
                     </h3>
 
                     <p class="mt-1 text-xs text-[#617891]">
@@ -611,7 +760,8 @@
 
 
                 {{-- AUDIT LOG --}}
-                <article class="group rounded-2xl border border-[#D5B893]/50 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#632024]/40 hover:shadow-xl">
+                <a href="{{ route('admin.audit-logs.index') }}"
+                    class="group block rounded-2xl border border-[#D5B893]/50 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#632024]/40 hover:shadow-xl">
 
                     <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#D5B893]/20 text-[#632024] transition duration-300 group-hover:bg-[#632024] group-hover:text-white">
 
@@ -643,7 +793,7 @@
 
                     </div>
 
-                </article>
+                </a>
 
 
                 {{-- LOGIN ACTIVITY --}}
@@ -780,7 +930,7 @@
                     </h2>
 
                     <p class="mt-2 text-sm text-[#617891]">
-                        Contoh catatan aktivitas pengguna dalam sistem.
+                        Catatan aktivitas pengguna yang tercatat secara otomatis di sistem.
                     </p>
 
                 </div>
@@ -815,142 +965,90 @@
                         </thead>
 
 
+                        
                         <tbody class="divide-y divide-[#D5B893]/30">
 
+                            @forelse ($latestActivities as $activity)
+                                <tr class="transition hover:bg-[#D5B893]/10">
 
-                            <tr class="transition hover:bg-[#D5B893]/10">
+                                    {{-- Pengguna --}}
+                                    <td class="px-6 py-4">
+                                        <p class="font-semibold text-[#25344F]">
+                                            {{ $activity->user?->name ?? 'Pengguna tidak diketahui' }}
+                                        </p>
 
-                                <td class="px-6 py-4">
+                                        <p class="mt-1 text-xs text-[#617891]">
+                                            @switch($activity->user?->role)
+                                                @case('admin')
+                                                    Administrator
+                                                    @break
+                                                @case('hr')
+                                                    Human Resource
+                                                    @break
+                                                @case('user')
+                                                    Applicant
+                                                    @break
+                                                @default
+                                                    Pengunjung
+                                            @endswitch
+                                        </p>
+                                    </td>
 
-                                    <p class="font-semibold text-[#25344F]">
-                                        Admin Utama
-                                    </p>
+                                    {{-- Aktivitas --}}
+                                    <td class="px-6 py-4 text-[#617891]">
+                                        @switch($activity->action)
+                                            @case('login')
+                                                Login ke sistem
+                                                @break
+                                            @case('logout')
+                                                Logout dari sistem
+                                                @break
+                                            @case('login_failed')
+                                                Percobaan login gagal
+                                                @break
+                                            @case('activate_account')
+                                                Aktivasi akun
+                                                @break
+                                            @case('deactivate_account')
+                                                Menonaktifkan akun
+                                                @break
+                                            @case('update_role')
+                                                Perubahan role pengguna
+                                                @break
+                                            @default
+                                                {{ $activity->description }}
+                                        @endswitch
+                                    </td>
 
-                                    <p class="mt-1 text-xs text-[#617891]">
-                                        Administrator
-                                    </p>
+                                    {{-- Waktu --}}
+                                    <td class="px-6 py-4 text-[#617891]">
+                                        {{ $activity->created_at->format('d M Y, H.i') }}
+                                    </td>
 
-                                </td>
+                                    {{-- Status --}}
+                                    <td class="px-6 py-4">
+                                        @if ($activity->action === 'login_failed')
+                                            <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-700">
+                                                Gagal
+                                            </span>
+                                        @else
+                                            <span class="rounded-full bg-[#617891]/10 px-3 py-1 text-xs font-bold text-[#25344F]">
+                                                Tercatat
+                                            </span>
+                                        @endif
+                                    </td>
 
-                                <td class="px-6 py-4 text-[#617891]">
-                                    Login ke sistem
-                                </td>
-
-                                <td class="px-6 py-4 text-[#617891]">
-                                    10 Nov 2026, 08.00
-                                </td>
-
-                                <td class="px-6 py-4">
-
-                                    <span class="rounded-full bg-[#617891]/10 px-3 py-1 text-xs font-bold text-[#25344F]">
-                                        Berhasil
-                                    </span>
-
-                                </td>
-
-                            </tr>
-
-
-                            <tr class="transition hover:bg-[#D5B893]/10">
-
-                                <td class="px-6 py-4">
-
-                                    <p class="font-semibold text-[#25344F]">
-                                        HR Recruitment
-                                    </p>
-
-                                    <p class="mt-1 text-xs text-[#617891]">
-                                        HR
-                                    </p>
-
-                                </td>
-
-                                <td class="px-6 py-4 text-[#617891]">
-                                    Mengakses data pelamar
-                                </td>
-
-                                <td class="px-6 py-4 text-[#617891]">
-                                    10 Nov 2026, 08.15
-                                </td>
-
-                                <td class="px-6 py-4">
-
-                                    <span class="rounded-full bg-[#617891]/10 px-3 py-1 text-xs font-bold text-[#25344F]">
-                                        Berhasil
-                                    </span>
-
-                                </td>
-
-                            </tr>
-
-
-                            <tr class="transition hover:bg-[#D5B893]/10">
-
-                                <td class="px-6 py-4">
-
-                                    <p class="font-semibold text-[#25344F]">
-                                        Staff Operasional
-                                    </p>
-
-                                    <p class="mt-1 text-xs text-[#617891]">
-                                        Staff
-                                    </p>
-
-                                </td>
-
-                                <td class="px-6 py-4 text-[#617891]">
-                                    Memperbarui data operasional
-                                </td>
-
-                                <td class="px-6 py-4 text-[#617891]">
-                                    10 Nov 2026, 08.30
-                                </td>
-
-                                <td class="px-6 py-4">
-
-                                    <span class="rounded-full bg-[#617891]/10 px-3 py-1 text-xs font-bold text-[#25344F]">
-                                        Berhasil
-                                    </span>
-
-                                </td>
-
-                            </tr>
-
-
-                            <tr class="transition hover:bg-[#D5B893]/10">
-
-                                <td class="px-6 py-4">
-
-                                    <p class="font-semibold text-[#25344F]">
-                                        Applicant User
-                                    </p>
-
-                                    <p class="mt-1 text-xs text-[#617891]">
-                                        Applicant
-                                    </p>
-
-                                </td>
-
-                                <td class="px-6 py-4 text-[#617891]">
-                                    Percobaan login
-                                </td>
-
-                                <td class="px-6 py-4 text-[#617891]">
-                                    10 Nov 2026, 08.45
-                                </td>
-
-                                <td class="px-6 py-4">
-
-                                    <span class="rounded-full bg-[#D5B893]/30 px-3 py-1 text-xs font-bold text-[#6F4D38]">
-                                        Simulasi
-                                    </span>
-
-                                </td>
-
-                            </tr>
-
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="px-6 py-8 text-center text-[#617891]">
+                                        Belum ada aktivitas yang tercatat.
+                                    </td>
+                                </tr>
+                            @endforelse
 
                         </tbody>
+
 
                     </table>
 
@@ -1078,8 +1176,8 @@
 
                 <div class="relative shrink-0">
 
-                    <a href="#"
-                       class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D5B893] px-6 py-3 text-sm font-bold text-[#25344F] shadow-md transition duration-300 hover:bg-white hover:shadow-lg">
+                    <a href="{{ route('admin.executive-dashboard') }}"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D5B893] px-6 py-3 text-sm font-bold text-[#25344F] shadow-md transition duration-300 hover:bg-white hover:shadow-lg">
 
                         Lihat Executive Dashboard
 
@@ -1087,7 +1185,6 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M7 17L17 7M7 7h10v10"/>
                         </svg>
-
                     </a>
 
                 </div>
