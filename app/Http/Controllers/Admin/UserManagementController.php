@@ -12,18 +12,45 @@ class UserManagementController extends Controller
 {
     public function index(Request $request): View
     {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'role' => ['nullable', 'in:admin,hr,user'],
+            'status' => ['nullable', 'in:active,inactive'],
+        ]);
+
         $users = User::query()
-            ->when($request->search, function ($query, $search) {
+            ->when($validated['search'] ?? null, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('email', 'like', "%{$search}%");
+                        ->orWhere('email', 'like', "%{$search}%");
                 });
+            })
+            ->when($validated['role'] ?? null, function ($query, $role) {
+                $query->where('role', $role);
+            })
+            ->when($validated['status'] ?? null, function ($query, $status) {
+                $query->where(
+                    'is_active',
+                    $status === 'active'
+                );
             })
             ->orderByDesc('created_at')
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.users.index', compact('users'));
+        // Distribusi seluruh akun berdasarkan role.
+        $roleCounts = User::query()
+            ->selectRaw('role, COUNT(*) as total')
+            ->groupBy('role')
+            ->pluck('total', 'role');
+
+        $totalAccounts = User::count();
+
+        return view('admin.users.index', compact(
+            'users',
+            'roleCounts',
+            'totalAccounts'
+        ));
     }
 
     public function updateStatus(Request $request, User $user)
@@ -65,6 +92,7 @@ class UserManagementController extends Controller
     }
         public function updateRole(Request $request, User $user)
         {
+            abort_unless($request->user()?->role === 'admin', 403);
         // Admin tidak boleh mengubah role akunnya sendiri.
         if ($user->id === auth()->id()) {
             return back()->with(

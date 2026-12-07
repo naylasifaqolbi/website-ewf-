@@ -148,7 +148,7 @@ Route::get('/riwayat-pengajuan', [ApplicantPageController::class, 'riwayatPengaj
 */
 
 Route::get('/dashboard/admin', [DashboardController::class, 'admin'])
-    ->middleware('role:admin')
+    ->middleware(['auth', 'role:admin'])
     ->name('dashboard.admin');
 
     Route::middleware(['auth', 'role:admin'])

@@ -1,7 +1,8 @@
 
-@extends('layouts.public')
+@extends('layouts.admin')
 
 @section('title', 'Executive Dashboard | PT Equityworld Futures')
+@section('page-heading', 'Executive Dashboard')
 
 @section('content')
 <div class="min-h-screen bg-[#F7F1EB] px-6 py-10">

@@ -1,11 +1,12 @@
 
-@extends('layouts.public')
+@extends('layouts.admin')
 
 @section('title', 'User Management | PT Equityworld Futures')
+@section('page-heading', 'User Management')
 
 @section('content')
 
-<main class="min-h-screen bg-linear-to-b from-white via-white to-[#D5B893]/10 font-['DM_Sans']">
+<div class="min-h-screen bg-linear-to-b from-white via-white to-[#D5B893]/10 font-['DM_Sans']">
 
     {{-- HEADER --}}
     <section class="relative overflow-hidden bg-linear-to-br from-[#25344F] via-[#25344F] to-[#632024] text-white">
@@ -13,15 +14,7 @@
         <div class="pointer-events-none absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-[#D5B893]/10 blur-3xl"></div>
 
         <div class="relative mx-auto max-w-7xl px-5 py-10 lg:px-8 lg:py-12">
-
-            <a href="{{ route('dashboard.admin') }}"
-               class="inline-flex items-center gap-2 text-sm font-medium text-white/70 transition hover:text-[#D5B893]">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M15 19l-7-7 7-7"/>
-                </svg>
-                Kembali ke Dashboard
-            </a>
+            
 
             <div class="mt-7 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
                 <div>
@@ -81,39 +74,110 @@
             </p>
         </div>
 
-        {{-- SEARCH --}}
+        {{-- DISTRIBUSI ROLE --}}
+        <div class="mb-7 grid gap-4 sm:grid-cols-3">
+
+            {{-- ADMIN --}}
+            <article class="rounded-2xl border border-[#D5B893]/50 bg-white p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-sm font-semibold text-[#617891]">Administrator</p>
+                    <span class="h-3 w-3 rounded-full bg-[#632024]"></span>
+                </div>
+
+                <p class="mt-3 font-['Manrope'] text-3xl font-extrabold text-[#25344F]">
+                    {{ $roleCounts['admin'] ?? 0 }}
+                </p>
+                <p class="mt-1 text-xs text-[#617891]">Akun dengan akses Admin</p>
+            </article>
+
+            {{-- HR --}}
+            <article class="rounded-2xl border border-[#D5B893]/50 bg-white p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-sm font-semibold text-[#617891]">Human Resource</p>
+                    <span class="h-3 w-3 rounded-full bg-[#25344F]"></span>
+                </div>
+
+                <p class="mt-3 font-['Manrope'] text-3xl font-extrabold text-[#25344F]">
+                    {{ $roleCounts['hr'] ?? 0 }}
+                </p>
+                <p class="mt-1 text-xs text-[#617891]">Akun dengan akses HR</p>
+            </article>
+
+            {{-- USER --}}
+            <article class="rounded-2xl border border-[#D5B893]/50 bg-white p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-sm font-semibold text-[#617891]">Applicant / User</p>
+                    <span class="h-3 w-3 rounded-full bg-[#D5B893]"></span>
+                </div>
+
+                <p class="mt-3 font-['Manrope'] text-3xl font-extrabold text-[#25344F]">
+                    {{ $roleCounts['user'] ?? 0 }}
+                </p>
+                <p class="mt-1 text-xs text-[#617891]">Akun dengan akses Applicant</p>
+            </article>
+
+        </div>
+
+        {{-- SEARCH DAN FILTER --}}
         <div class="rounded-2xl border border-[#D5B893]/50 bg-white p-5 shadow-sm sm:p-6">
 
             <form action="{{ route('admin.users.index') }}" method="GET"
-                  class="flex flex-col gap-3 sm:flex-row">
+                class="grid gap-3 md:grid-cols-4">
 
-                <div class="relative flex-1">
-                    <svg class="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#617891]"
-                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <circle cx="11" cy="11" r="7" stroke-width="1.8"/>
-                        <path stroke-linecap="round" stroke-width="1.8" d="m16 16 4 4"/>
-                    </svg>
+                {{-- PENCARIAN --}}
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ request('search') }}"
+                    placeholder="Cari nama atau email..."
+                    class="rounded-xl border border-[#D5B893]/60 bg-[#FDFBF8] px-4 py-3 text-sm outline-none focus:border-[#632024] focus:ring-2 focus:ring-[#632024]/10"
+                >
 
-                    <input
-                        type="text"
-                        name="search"
-                        value="{{ request('search') }}"
-                        placeholder="Cari nama atau email pengguna..."
-                        class="w-full rounded-xl border border-[#D5B893]/60 bg-[#FDFBF8] py-3 pl-12 pr-4 text-sm text-[#25344F] outline-none transition placeholder:text-[#9AA6B2] focus:border-[#632024] focus:ring-2 focus:ring-[#632024]/10"
-                    >
-                </div>
+                {{-- FILTER ROLE --}}
+                <select
+                    name="role"
+                    class="rounded-xl border border-[#D5B893]/60 bg-white px-4 py-3 text-sm text-[#25344F] outline-none focus:border-[#632024]">
 
-                <button type="submit"
-                    class="rounded-xl bg-[#632024] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#8A3545]">
-                    Cari Pengguna
-                </button>
+                    <option value="">Semua Role</option>
+                    <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>
+                        Admin
+                    </option>
+                    <option value="hr" {{ request('role') === 'hr' ? 'selected' : '' }}>
+                        HR
+                    </option>
+                    <option value="user" {{ request('role') === 'user' ? 'selected' : '' }}>
+                        Applicant / User
+                    </option>
+                </select>
 
-                @if(request('search'))
-                    <a href="{{ route('admin.users.index') }}"
-                       class="rounded-xl border border-[#D5B893] px-6 py-3 text-center text-sm font-bold text-[#632024] transition hover:bg-[#D5B893]/15">
+                {{-- FILTER STATUS --}}
+                <select
+                    name="status"
+                    class="rounded-xl border border-[#D5B893]/60 bg-white px-4 py-3 text-sm text-[#25344F] outline-none focus:border-[#632024]">
+
+                    <option value="">Semua Status</option>
+                    <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>
+                        Aktif
+                    </option>
+                    <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>
+                        Nonaktif
+                    </option>
+                </select>
+
+                {{-- BUTTON --}}
+                <div class="flex gap-2">
+                    <button
+                        type="submit"
+                        class="flex-1 rounded-xl bg-[#632024] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#8A3545]">
+                        Terapkan
+                    </button>
+
+                    <a
+                        href="{{ route('admin.users.index') }}"
+                        class="rounded-xl border border-[#D5B893] px-4 py-3 text-sm font-bold text-[#632024] transition hover:bg-[#D5B893]/15">
                         Reset
                     </a>
-                @endif
+                </div>
 
             </form>
         </div>
@@ -252,7 +316,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-6 py-14 text-center">
+                                <td colspan="7" class="px-6 py-14 text-center">
                                     <p class="font-bold text-[#25344F]">
                                         Pengguna tidak ditemukan
                                     </p>
@@ -278,6 +342,6 @@
 
     </section>
 
-</main>
+</div>
 
 @endsection
