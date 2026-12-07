@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Application;
+use App\Models\User;
+use App\Models\JobVacancy;
+use App\Models\AuditLog;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -171,41 +174,52 @@ class DashboardController extends Controller
                 ->limit(5)
                 ->get();
         }
-        
-        // Data dasar pengguna.
-        $dashboardData = [
-            'username' => $user->name,
-            'role' => $user->role,
-            'isActive' => $user->is_active,
-        ];
+    
 
-        // Mengambil data pengajuan khusus Dashboard User.
-        if ($requiredRole === 'user') {
+        // Data khusus Dashboard Admin.
+        if ($requiredRole === 'admin') {
 
-            $userApplications = Application::where('user_id', $user->id);
+            // 1. Ringkasan utama sistem.
+            $dashboardData['totalUsers'] = User::count();
 
-            $dashboardData['totalApplications'] = (clone $userApplications)->count();
+            $dashboardData['activeUsers'] = User::where(
+                'is_active',
+                true
+            )->count();
 
-            $dashboardData['pendingApplications'] = (clone $userApplications)
-                ->where('status', 'pending')
-                ->count();
+            $dashboardData['totalApplications'] = Application::count();
 
-            $dashboardData['processingApplications'] = (clone $userApplications)
-                ->where('status', 'in_selection')
-                ->count();
+            $dashboardData['activeVacancies'] = JobVacancy::where(
+                'status',
+                'open'
+            )->count();
 
-            $dashboardData['completedApplications'] = (clone $userApplications)
-                ->whereIn('status', ['accepted', 'rejected', 'completed'])
-                ->count();
-
-            // Mengambil lima pengajuan terbaru.
-            $dashboardData['latestApplications'] = (clone $userApplications)
-                ->with(['internshipDetail', 'jobDetail'])
-                ->orderByDesc('submitted_at')
-                ->orderByDesc('id')
-                ->limit(5)
+            // 2. Lima aktivitas sistem terbaru.
+            $dashboardData['latestActivities'] = AuditLog::with('user')
+                ->latest()
+                ->take(5)
                 ->get();
+
+            // 3. Monitoring keamanan hari ini.
+            $dashboardData['failedLoginsToday'] = AuditLog::where(
+                'action',
+                'login_failed'
+            )
+                ->whereDate('created_at', today())
+                ->count();
+
+            $dashboardData['accountChangesToday'] = AuditLog::whereIn(
+                'action',
+                [
+                    'activate_account',
+                    'deactivate_account',
+                    'update_role',
+                ]
+            )
+                ->whereDate('created_at', today())
+                ->count();
         }
+
 
         return view($view, $dashboardData);
 

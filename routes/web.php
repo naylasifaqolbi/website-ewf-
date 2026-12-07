@@ -14,6 +14,7 @@ use App\Http\Controllers\HrApplicationController;
 use App\Http\Controllers\HR\JobVacancyController;
 use App\Http\Controllers\HR\SelectionController;
 use App\Http\Controllers\HR\RecruitmentReportController;
+use App\Http\Controllers\Admin\ExecutiveDashboardController;
 use App\Http\Controllers\GeneratedDocumentController;
 
 /*
@@ -104,8 +105,9 @@ Route::controller(AuthController::class)->group(function () {
     Route::get('/login', 'showLogin')
         ->name('login');
 
-    // Proses Login.
+    // Proses Login dengan pembatasan percobaan.
     Route::post('/login', 'login')
+        ->middleware('throttle:5,1')
         ->name('login.process');
 
     // Halaman Registrasi.
@@ -135,7 +137,7 @@ Route::get('/dashboard/user', [DashboardController::class, 'user'])
 
 
 Route::get('/riwayat-pengajuan', [ApplicantPageController::class, 'riwayatPengajuan'])
-    ->middleware('auth')
+    ->middleware(['auth', 'role:user'])
     ->name('riwayat.pengajuan');
     
 
@@ -146,8 +148,50 @@ Route::get('/riwayat-pengajuan', [ApplicantPageController::class, 'riwayatPengaj
 */
 
 Route::get('/dashboard/admin', [DashboardController::class, 'admin'])
-    ->middleware('role:admin')
+    ->middleware(['auth', 'role:admin'])
     ->name('dashboard.admin');
+
+    Route::middleware(['auth', 'role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::get('/users', [
+            \App\Http\Controllers\Admin\UserManagementController::class,
+            'index'
+        ])->name('users.index');
+
+        Route::patch('/users/{user}/status', [
+            \App\Http\Controllers\Admin\UserManagementController::class,
+            'updateStatus'
+        ])->name('users.status');
+
+        Route::patch('/users/{user}/role', [
+            \App\Http\Controllers\Admin\UserManagementController::class,
+            'updateRole'
+        ])->name('users.role');
+
+        Route::get('/audit-logs', [
+            \App\Http\Controllers\Admin\AuditLogController::class,
+            'index'
+        ])->name('audit-logs.index');
+
+        Route::get('/executive-dashboard', [
+            ExecutiveDashboardController::class,
+            'index'
+        ])->name('executive-dashboard');
+
+        Route::get('/executive-dashboard/export', [
+            \App\Http\Controllers\Admin\ExecutiveDashboardController::class,
+            'export'
+        ])->name('executive-dashboard.export');
+
+        Route::get('/executive-dashboard/applications', [
+            ExecutiveDashboardController::class,
+            'applications'
+        ])->name('executive-dashboard.applications');
+
+    });
 
 
 /*
@@ -161,25 +205,25 @@ Route::get('/dashboard/hr', [DashboardController::class, 'hr'])
     ->name('dashboard.hr');
 
 
-// Halaman Formulir Pendaftaran Magang
-Route::get('/pendaftaran-magang', [ApplicantPageController::class, 'pendaftaranMagang'])
-    ->middleware('auth')
-    ->name('pendaftaran.magang');
+Route::middleware(['auth', 'role:user'])->group(function () {
 
-// Proses Pengiriman Formulir Pendaftaran Magang
-Route::post('/pendaftaran-magang', [ApplicantPageController::class, 'storeInternship'])
-    ->middleware('auth')
-    ->name('pendaftaran.magang.store');
+    // Halaman Formulir Pendaftaran Magang
+    Route::get('/pendaftaran-magang', [ApplicantPageController::class, 'pendaftaranMagang'])
+        ->name('pendaftaran.magang');
 
+    // Proses Pengiriman Formulir Pendaftaran Magang
+    Route::post('/pendaftaran-magang', [ApplicantPageController::class, 'storeInternship'])
+        ->name('pendaftaran.magang.store');
 
-// Halaman Formulir Lamaran Kerja
-Route::get('/lamaran-kerja', [ApplicantPageController::class, 'lamaranKerja'])
-    ->middleware('auth')
-    ->name('lamaran.kerja');
+    // Halaman Formulir Lamaran Kerja
+    Route::get('/lamaran-kerja', [ApplicantPageController::class, 'lamaranKerja'])
+        ->name('lamaran.kerja');
 
+    // Proses Pengiriman Formulir Lamaran Kerja
     Route::post('/lamaran-kerja', [ApplicantPageController::class, 'storeJob'])
-    ->middleware('auth')
-    ->name('lamaran.kerja.store');
+        ->name('lamaran.kerja.store');
+
+});
 
 /*
 |--------------------------------------------------------------------------

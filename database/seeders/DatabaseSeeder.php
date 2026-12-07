@@ -46,6 +46,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             HumanResourceSeeder::class,
+            AdminSeeder::class,
         ]);
     }
 }

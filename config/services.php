@@ -39,4 +39,8 @@ return [
     'password' => env('HR_SEEDER_PASSWORD'),
 ],
 
+    'admin_seeder' => [
+    'password' => env('ADMIN_SEEDER_PASSWORD'),
+],
+
 ];
