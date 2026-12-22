@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PublicPageController;
+use App\Http\Controllers\UserProfileController;
 use App\Http\Controllers\CareerController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\AuthController;
@@ -139,6 +140,25 @@ Route::get('/dashboard/user', [DashboardController::class, 'user'])
 Route::get('/riwayat-pengajuan', [ApplicantPageController::class, 'riwayatPengajuan'])
     ->middleware(['auth', 'role:user'])
     ->name('riwayat.pengajuan');
+
+/*
+|--------------------------------------------------------------------------
+| PROFILE USER
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'role:user'])->group(function () {
+
+    Route::get('/profil', [UserProfileController::class, 'edit'])
+        ->name('user.profile.edit');
+
+    Route::patch('/profil', [UserProfileController::class, 'update'])
+        ->name('user.profile.update');
+
+    Route::patch('/profil/password', [UserProfileController::class, 'updatePassword'])
+        ->name('user.profile.password');
+
+});
     
 
 /*

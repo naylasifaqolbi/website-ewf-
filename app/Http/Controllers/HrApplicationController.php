@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Application;
 use App\Models\ApplicationDocument;
-use App\Models\ApplicationStatusHistory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -121,71 +120,98 @@ class HrApplicationController extends Controller
         );
     }
 
+    
     /**
      * Memperbarui status pengajuan.
      */
     public function updateStatus(
-    Request $request,
-    Application $application,
-    InternshipDocumentService $documentService
-): RedirectResponse {
-    $validated = $request->validate([
-        'status' => [
-            'required',
-            'in:pending,in_selection,accepted,rejected,completed',
-        ],
-        'note' => 'nullable|string|max:2000',
-    ]);
-
-    DB::transaction(function () use ($application, $validated) {
-
-        $lockedApplication = Application::whereKey($application->id)
-            ->lockForUpdate()
-            ->firstOrFail();
-
-        $oldStatus = $lockedApplication->status;
-        $newStatus = $validated['status'];
-
-        if ($oldStatus === $newStatus) {
-            return;
-        }
-
-        $lockedApplication->update([
-            'status' => $newStatus,
+        Request $request,
+        Application $application,
+        InternshipDocumentService $documentService
+    ): RedirectResponse {
+        $validated = $request->validate([
+            'status' => [
+                'required',
+                'in:pending,in_selection,accepted,rejected,completed',
+            ],
+            'note' => 'nullable|string|max:2000',
         ]);
 
-        ApplicationStatusHistory::create([
-            'application_id' => $lockedApplication->id,
-            'changed_by' => Auth::id(),
-            'old_status' => $oldStatus,
-            'new_status' => $newStatus,
-            'note' => $validated['note'] ?? null,
-        ]);
-    });
+        $connection = DB::connection($application->getConnectionName());
 
-    // Otomatis menerbitkan LOA ketika pengajuan magang diterima.
-    $application->refresh();
+        $connection->transaction(function () use (
+            $application,
+            $validated,
+            $connection
+        ) {
+            $lockedApplication = $application->newQuery()
+                ->whereKey($application->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-    if (
-        $application->application_type === 'internship' &&
-        $application->status === 'accepted'
-    ) {
-        try {
-            $documentService->issueLoa($application);
-        } catch (\Throwable $e) {
-            report($e);
+            $oldStatus = $lockedApplication->status;
+            $newStatus = $validated['status'];
 
-            return redirect()
-                ->route('hr.applications.show', $application->id)
-                ->with(
-                    'error',
-                    'Status berhasil diperbarui, tetapi LOA gagal dibuat. Periksa data magang dan konfigurasi PDF.'
+            if ($oldStatus === $newStatus) {
+                return;
+            }
+
+            try {
+                $connection->statement(
+                    'SET @ewf_hr_status_change = 1'
                 );
-        }
-    }
 
-    return redirect()
-        ->route('hr.applications.show', $application->id)
-        ->with('success', 'Status pengajuan berhasil diperbarui.');
-}
+                $connection->statement(
+                    'SET @ewf_hr_changed_by = ?',
+                    [Auth::id()]
+                );
+
+                $connection->statement(
+                    'SET @ewf_hr_status_note = ?',
+                    [$validated['note'] ?? null]
+                );
+
+                $lockedApplication->update([
+                    'status' => $newStatus,
+                ]);
+            } finally {
+                $connection->statement(
+                    'SET @ewf_hr_status_change = NULL'
+                );
+
+                $connection->statement(
+                    'SET @ewf_hr_changed_by = NULL'
+                );
+
+                $connection->statement(
+                    'SET @ewf_hr_status_note = NULL'
+                );
+            }
+        });
+
+        // Otomatis menerbitkan LOA ketika pengajuan magang diterima.
+        $application->refresh();
+
+        if (
+            $application->application_type === 'internship' &&
+            $application->status === 'accepted'
+        ) {
+            try {
+                $documentService->issueLoa($application);
+            } catch (\Throwable $e) {
+                report($e);
+
+                return redirect()
+                    ->route('hr.applications.show', $application->id)
+                    ->with(
+                        'error',
+                        'Status berhasil diperbarui, tetapi LOA gagal dibuat. Periksa data magang dan konfigurasi PDF.'
+                    );
+            }
+        }
+
+        return redirect()
+            ->route('hr.applications.show', $application->id)
+            ->with('success', 'Status pengajuan berhasil diperbarui.');
+    }
 }
